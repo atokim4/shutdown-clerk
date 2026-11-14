@@ -13,7 +13,7 @@
     "network": "node tools/agentify/scripts/build_network.mjs public/shutdown_clerk.hocon --manifest public/agent-manifest.json",
     "network:check": "node tools/agentify/scripts/build_network.mjs public/shutdown_clerk.hocon --manifest public/agent-manifest.json --check",
     "dev": "vite",
-    "build": "npm run network:check && tsc --noEmit && vite build",
+    "build": "npm run network:check && tsc --noEmit && vite build && node tools/split-wasm.mjs dist/assets",
     "preview": "vite preview --port 4174 --strictPort",
     "typecheck": "tsc --noEmit && tsc --noEmit -p test",
     "test": "vitest run",

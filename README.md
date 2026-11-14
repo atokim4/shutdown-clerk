@@ -10,8 +10,9 @@ order the fixes by date.
 It also ships `agentweb-check`, a validator that tests any published agentic website against the spec, as a
 CLI and on the page, with a census of 13 public sites.
 
-A personal project by Sunnatulla E. Not hosted yet; GPU speed in a browser has not been measured (see
-[the benchmark](#benchmark)).
+Live: https://shutdown-clerk.pages.dev/ (agent network:
+https://shutdown-clerk.pages.dev/shutdown_clerk.network.json). A personal project by Sunnatulla E. GPU speed in
+a browser has not been measured (see [the benchmark](#benchmark)).
 
 ## What it does
 
@@ -78,7 +79,9 @@ or Netlify): that file carries the CORS headers for the agent files, the page an
 so the CPU model can use several threads. Asset URLs are relative, so the build also runs under a path (a
 GitHub Pages project site), but such hosts ignore `_headers`: agent files still get CORS there (GitHub Pages
 sends `Access-Control-Allow-Origin: *`), while the CSP and cross-origin isolation are lost and the CPU model
-runs on one thread.
+runs on one thread. Cloudflare Pages serves files up to 25 MiB, so `npm run build` splits onnxruntime's
+WebAssembly file into two parts (`tools/split-wasm.mjs`) and the model worker joins them before it starts
+onnxruntime.
 
 Check any agentic site:
 

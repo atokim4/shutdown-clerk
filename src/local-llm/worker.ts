@@ -19,6 +19,28 @@ type In =
   | { type: "abort"; id: number };
 
 const scope = self as unknown as DedicatedWorkerGlobalScope;
+
+/**
+ * The production build stores the runtime as two files (<url>.part0, <url>.part1), because Cloudflare Pages
+ * serves files up to 25 MiB (tools/split-wasm.mjs). Joins them and checks the WebAssembly magic bytes.
+ */
+async function loadSplitWasm(url: string): Promise<Uint8Array> {
+  const parts = await Promise.all(
+    [0, 1].map(async (i) => {
+      const response = await fetch(`${url}.part${i}`);
+      if (!response.ok) throw new Error(`Could not load the model runtime (part ${i}: HTTP ${response.status}).`);
+      return new Uint8Array(await response.arrayBuffer());
+    }),
+  );
+  const [head, tail] = parts as [Uint8Array, Uint8Array];
+  const joined = new Uint8Array(head.length + tail.length);
+  joined.set(head, 0);
+  joined.set(tail, head.length);
+  if (joined[0] !== 0 || joined[1] !== 0x61 || joined[2] !== 0x73 || joined[3] !== 0x6d) {
+    throw new Error("The model runtime download is not WebAssembly.");
+  }
+  return joined;
+}
 let backend: Promise<TransformersBackend> | null = null;
 const running = new Map<number, AbortController>();
 let queue: Promise<void> = Promise.resolve();
@@ -30,10 +52,14 @@ scope.addEventListener("message", async (event: MessageEvent<In>) => {
     return;
   }
   if (msg.type === "load") {
-    backend ??= TransformersBackend.load(msg.device, {
-      wasmPaths: { mjs: new URL(ortMjs, self.location.href).href, wasm: new URL(ortWasm, self.location.href).href } as never,
-      onProgress: (p) => scope.postMessage({ type: "progress", ...p }),
-    });
+    const wasmUrl = new URL(ortWasm, self.location.href).href;
+    backend ??= (import.meta.env.PROD ? loadSplitWasm(wasmUrl) : Promise.resolve(undefined)).then((wasmBinary) =>
+      TransformersBackend.load(msg.device, {
+        wasmPaths: { mjs: new URL(ortMjs, self.location.href).href, wasm: wasmUrl } as never,
+        wasmBinary,
+        onProgress: (p) => scope.postMessage({ type: "progress", ...p }),
+      }),
+    );
     try {
       await backend;
       scope.postMessage({ type: "ready" });

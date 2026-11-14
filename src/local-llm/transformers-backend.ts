@@ -24,12 +24,13 @@ export class TransformersBackend implements Backend {
     readonly device: Device,
   ) {}
 
-  static async load(device: Device, options: { onProgress?: (p: LoadProgress) => void; cacheDir?: string; wasmPaths?: string } = {}): Promise<TransformersBackend> {
+  static async load(device: Device, options: { onProgress?: (p: LoadProgress) => void; cacheDir?: string; wasmPaths?: string; wasmBinary?: Uint8Array } = {}): Promise<TransformersBackend> {
     env.allowLocalModels = false;
     if (options.cacheDir) env.cacheDir = options.cacheDir;
     // The page serves onnxruntime's WebAssembly files itself, so no script comes from a CDN (CSP script-src 'self').
     const wasm = env.backends.onnx?.wasm;
     if (options.wasmPaths && wasm) wasm.wasmPaths = options.wasmPaths;
+    if (options.wasmBinary && wasm) wasm.wasmBinary = options.wasmBinary;
     const progress_callback = (p: { status?: string; file?: string; loaded?: number; total?: number }) => {
       if (p.status === "progress" && p.file) options.onProgress?.({ file: p.file, loaded: p.loaded ?? 0, total: p.total ?? 0 });
     };
