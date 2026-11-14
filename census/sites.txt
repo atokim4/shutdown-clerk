@@ -1,0 +1,15 @@
+# Sites checked by agentweb-check. "listed" = in docs/agentic_websites.md of cognizant-ai-labs/agentic-web;
+# "found" = a public challenge entry with a live URL in its README (GitHub search, 2026-11-14).
+listed https://worldwideagenticweb.org/wp-content/plugins/wwaw-agent-widget/assets/worldwide_agentic_web_widget/v1.0.9/worldwide_agentic_web_widget.network.json
+found https://jaw1jennaira.github.io/jennaira-store/
+found https://class-now.github.io/deadline-desk/deadline_desk
+found https://dawai-saathi-362.pages.dev/
+found https://janaushadhi-price-desk.pages.dev/
+found https://hkmpn9s6dh-commits.github.io/hackathon-2026-saddle-spoke/
+found https://hkmpn9s6dh-commits.github.io/hackathon-2026-saddle-spoke/peer/
+found https://hkmpn9s6dh-commits.github.io/hackathon-2026-saddle-and-spoke/
+found https://pham-canh.github.io/trip-relay/
+found https://gpaschercher-sudo.github.io/homeconnect-agentic-peer/
+found https://gpaschercher-sudo.github.io/moveco-agentic-peer/
+found https://gpaschercher-sudo.github.io/permitflow-agentic-peer/
+found https://gpaschercher-sudo.github.io/powerflow-agentic-peer/

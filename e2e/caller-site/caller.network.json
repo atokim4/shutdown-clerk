@@ -1,0 +1,13 @@
+{
+  "metadata": { "description": "Test fixture: asks Shutdown Clerk, on another origin, what breaks in a repository." },
+  "max_steps": 4,
+  "tools": [
+    {
+      "name": "caller_front",
+      "function": { "description": "Caller front agent.", "parameters": { "type": "object", "properties": { "request": { "type": "string" } }, "required": ["request"] } },
+      "instructions": "Ask Shutdown Clerk and report its answer.",
+      "allow": { "to_downstream": { "sly_data": [] }, "to_upstream": { "sly_data": [] } },
+      "tools": ["http://127.0.0.1:4174/shutdown_clerk"]
+    }
+  ]
+}

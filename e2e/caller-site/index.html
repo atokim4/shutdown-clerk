@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Caller site (test fixture)</title>
+  </head>
+  <body>
+    <!-- A second agentic website on another origin. Its network calls Shutdown Clerk as a peer. Test fixture only. -->
+    <div id="app"></div>
+    <script type="module">
+      import { boot } from "./runtime/index.js";
+      await boot("#app", { originUrl: location.origin, sandboxWorkerUrl: "./runtime/sandbox-worker.js" });
+      document.body.dataset.ready = "1";
+    </script>
+  </body>
+</html>

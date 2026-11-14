@@ -1,0 +1,41 @@
+# Static host headers (Netlify and Cloudflare Pages read this file; tools/serve.mjs applies it locally).
+# Public agent files: any origin may read them (MVP 0.2 sections 3.2 to 3.4). They hold no secrets.
+/agent-manifest.json
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300
+/shutdown_clerk.network.json
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300
+/shutdown_clerk.hocon
+  Access-Control-Allow-Origin: *
+  Content-Type: text/plain; charset=utf-8
+/links.json
+  Access-Control-Allow-Origin: *
+/agent-mcp.json
+  Access-Control-Allow-Origin: *
+/.well-known/*
+  Access-Control-Allow-Origin: *
+/runtime/sandbox-worker.js
+  Content-Security-Policy: default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'
+
+# The in-browser model's worker: scripts only from this origin (and the blob: onnxruntime loads its own
+# runtime from), WebAssembly allowed, network only to this site and Hugging Face (the model download).
+/assets/worker-*
+  Content-Security-Policy: default-src 'none'; script-src 'self' blob: 'wasm-unsafe-eval'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co; worker-src 'self' blob:
+  Cross-Origin-Embedder-Policy: credentialless
+
+# The page. Scripts only from this origin (section 4: minimize third-party scripts, restrictive CSP).
+# connect-src stays open to https: because the visitor may pick any AI router in the settings.
+# Only the page gets frame-ancestors: callers load bridge/action-bridge.html in a hidden frame.
+# COOP + COEP (credentialless) make the page cross-origin isolated, so the CPU model can use several threads.
+/
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https:; worker-src 'self' blob:; frame-src 'self' https://worldwideagenticweb.org; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: credentialless
+/index.html
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https:; worker-src 'self' blob:; frame-src 'self' https://worldwideagenticweb.org; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: credentialless
+/*
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Content-Type-Options: nosniff

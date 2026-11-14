@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Shutdown Clerk: what breaks in your repo before the next shutdown</title>
+    <meta name="description" content="An open agentic website. Ask what breaks in a public GitHub repository before a vendor shutdown or breaking release; agents in your browser answer with file:line evidence and fix steps." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231d3b2a'/%3E%3Cpath d='M4 4h5a3 3 0 0 1 0 8H4z' fill='none' stroke='%23f4efe3' stroke-width='1.6'/%3E%3C/svg%3E" />
+    <script type="module" src="/src/site.ts"></script>
+  </head>
+  <body>
+    <header class="masthead">
+      <h1>Shutdown Clerk</h1>
+      <p class="lede">Give it a public GitHub repository and a date. It tells you which vendor shutdowns and breaking releases hit that code before then, with the file and line, the official notice and the fix. It runs in your browser, and other agentic websites can ask it too.</p>
+    </header>
+
+    <main>
+      <section aria-labelledby="scan-heading" class="panel">
+        <h2 id="scan-heading">Scan a repository</h2>
+        <p class="muted">No AI needed for this part. Your browser reads the repository from GitHub after you agree; nothing is sent to this site.</p>
+        <form id="scan-form" class="scan-form">
+          <label>Repository <input name="repo" required placeholder="owner/repo" autocomplete="off" spellcheck="false" /></label>
+          <label><span>Deadlines up to <span class="hint">(optional)</span></span> <input name="before" type="date" /></label>
+          <button type="submit">Scan</button>
+        </form>
+        <div id="scan-result" aria-live="polite"></div>
+      </section>
+
+      <section id="assistant" class="panel assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask the clerk</h2>
+        <p>Four agents work here: the clerk at the front, a repository scanner, a fix planner and an explainer. They run the same scan as the form above, then talk you through it. The default model is small and can get a detail wrong, so the exact scan it read appears under the chat.</p>
+        <p class="muted">The default model runs inside this tab, so your questions go to no AI provider. If you add your own key under AI model settings, messages and scan results go to that provider and the key stays in this browser. Before the clerk asks another agentic website anything, a card shows you the site and the question.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this stays, the assistant could not load. The scan form still works.</p>
+        <p id="model-status" class="muted" role="status"></p>
+        <p id="webmcp-status" class="muted"></p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+        <div id="agent-scan" class="agent-scan" aria-live="polite" hidden></div>
+      </section>
+
+      <section aria-labelledby="check-heading" class="panel">
+        <h2 id="check-heading">Check another agentic website</h2>
+        <p class="muted">agentweb-check tests a published site against the MVP Profile 0.2 spec: manifest, network, links.json, CORS, exact network names, no keys in public files. Your browser reads that site's public agent files when you press Check; a file it is not allowed to read is a CORS failure.</p>
+        <form id="check-form" class="scan-form">
+          <label>Site, manifest or network URL <input name="url" required type="url" placeholder="https://site.example/agents/network_name" autocomplete="off" spellcheck="false" /></label>
+          <button type="submit">Check</button>
+        </form>
+        <div id="check-result" aria-live="polite"></div>
+      </section>
+
+      <section aria-labelledby="tt-heading" class="panel">
+        <h2 id="tt-heading">The timetable the checkers know</h2>
+        <div id="timetable"></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p>A personal project by Sunnatulla E. Detect-only: it never changes a repository. Agent files:
+        <a href="./agent-manifest.json">agent-manifest.json</a> · <a href="./shutdown_clerk.network.json">network</a> · <a href="./shutdown_clerk.hocon">HOCON</a>.
+        Runtime: the Open Agentic Web reference runtime (Apache-2.0).</p>
+    </footer>
+  </body>
+</html>

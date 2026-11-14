@@ -1,0 +1,39 @@
+{
+  "name": "shutdown-clerk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shutdown Clerk: an open agentic website. Ask what breaks in a public GitHub repo before the next vendor shutdown; agents in your browser answer with file:line evidence and fix steps.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "author": "Sunnatulla E.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "network": "node tools/agentify/scripts/build_network.mjs public/shutdown_clerk.hocon --manifest public/agent-manifest.json",
+    "network:check": "node tools/agentify/scripts/build_network.mjs public/shutdown_clerk.hocon --manifest public/agent-manifest.json --check",
+    "dev": "vite",
+    "build": "npm run network:check && tsc --noEmit && vite build",
+    "preview": "vite preview --port 4174 --strictPort",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p test",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "check": "npm run typecheck && npm test && npm run build && npm run e2e",
+    "bench:truth": "vitest run --config bench/vitest.config.ts bench/ground-truth.run.ts",
+    "bench:model": "vitest run --config bench/vitest.config.ts bench/local-model.run.ts",
+    "agentweb-check": "node tools/agentweb-check.ts"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "4.3.2",
+    "semver": "7.8.6",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.0",
+    "@types/node": "22.20.5",
+    "@types/semver": "7.8.0",
+    "typescript": "5.9.3",
+    "vite": "8.3.7",
+    "vitest": "5.1.0"
+  }
+}

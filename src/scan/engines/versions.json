@@ -1,0 +1,38 @@
+{
+  "supabase-cli-v3": {
+    "repo": "atokim4/supabase-cli-v3-upgrade",
+    "version": "0.1.1"
+  },
+  "node26": {
+    "repo": "atokim4/node26-lts-upgrade",
+    "version": "0.1.1"
+  },
+  "preflight": {
+    "repo": "atokim4/vibe-preflight",
+    "version": "1.7.1"
+  },
+  "prisma": {
+    "repo": "atokim4/prisma-accelerate-exit",
+    "version": "0.1.0"
+  },
+  "llm": {
+    "repo": "atokim4/llm-retire-scan",
+    "version": "0.4.0"
+  },
+  "deno": {
+    "repo": "atokim4/deno-exit",
+    "version": "0.1.0"
+  },
+  "pg18": {
+    "repo": "atokim4/pg18-upgrade-check",
+    "version": "0.1.0"
+  },
+  "n8n": {
+    "repo": "atokim4/n8n-v3-check",
+    "version": "0.1.0"
+  },
+  "eslint10": {
+    "repo": "atokim4/eslint10-parity",
+    "version": "0.1.0"
+  }
+}

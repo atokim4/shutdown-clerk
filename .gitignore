@@ -1,0 +1,9 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+.cache/
+.env
+.env.*
+!.env.example
+e2e/caller-site/runtime/

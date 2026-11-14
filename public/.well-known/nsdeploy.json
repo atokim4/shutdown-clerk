@@ -1,0 +1,17 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "shutdown_clerk",
+      "front_man": "shutdown_clerk",
+      "aliases": [
+        "shutdown_clerk"
+      ],
+      "url": "shutdown_clerk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

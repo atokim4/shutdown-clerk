@@ -1,0 +1,7 @@
+{
+  "brand": "Caller site (test fixture)",
+  "networks": [{ "name": "caller", "front_man": "caller_front", "hocon": "./caller.network.json" }],
+  "llm_router": { "base_url": "browser://mock", "mock": true, "byok_router": "https://router.invalid/v1" },
+  "allowed_peers": ["http://127.0.0.1:4174"],
+  "peer_policy": { "mode": "closed", "deny_origins": [] }
+}

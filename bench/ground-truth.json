@@ -1,0 +1,406 @@
+{
+  "before": "2027-02-28",
+  "today": "2026-11-14",
+  "results": [
+    {
+      "ok": true,
+      "scanId": "S1",
+      "repo": "spliit-app/spliit",
+      "commit": "f293974bb3f0da063c1ced76a4abeb48eddee1e3",
+      "today": "2026-11-14",
+      "filesInRepo": 379,
+      "filesRead": 134,
+      "findingsTotal": 6,
+      "findingsInWindow": 6,
+      "findings": [
+        {
+          "id": "F1",
+          "checker": "Node.js 26 LTS",
+          "severity": "note",
+          "title": "Locked dependencies declare engines that leave out Node 26",
+          "where": "package-lock.json:1",
+          "link": "https://github.com/spliit-app/spliit/blob/f293974bb3f0da063c1ced76a4abeb48eddee1e3/package-lock.json#L1",
+          "deadline": "Node.js 26 becomes LTS",
+          "date": "2026-10-28",
+          "daysLeft": -17
+        },
+        {
+          "id": "F2",
+          "checker": "Postgres 18 in Docker",
+          "severity": "error",
+          "title": "Volume at /var/lib/postgresql/data on a Postgres 18+ image",
+          "where": ".devcontainer/docker-compose.yml:23",
+          "link": "https://github.com/spliit-app/spliit/blob/f293974bb3f0da063c1ced76a4abeb48eddee1e3/.devcontainer/docker-compose.yml#L23",
+          "deadline": "PostgreSQL 14 final release",
+          "date": "2026-11-12",
+          "daysLeft": -2
+        },
+        {
+          "id": "F3",
+          "checker": "Postgres 18 in Docker",
+          "severity": "warning",
+          "title": "Floating Postgres tag on a volume that holds data",
+          "where": ".devcontainer/docker-compose.yml:20",
+          "link": "https://github.com/spliit-app/spliit/blob/f293974bb3f0da063c1ced76a4abeb48eddee1e3/.devcontainer/docker-compose.yml#L20",
+          "deadline": "PostgreSQL 14 final release",
+          "date": "2026-11-12",
+          "daysLeft": -2
+        },
+        {
+          "id": "F4",
+          "checker": "Postgres 18 in Docker",
+          "severity": "warning",
+          "title": "Floating Postgres tag on a volume that holds data",
+          "where": "compose.yaml:16",
+          "link": "https://github.com/spliit-app/spliit/blob/f293974bb3f0da063c1ced76a4abeb48eddee1e3/compose.yaml#L16",
+          "deadline": "PostgreSQL 14 final release",
+          "date": "2026-11-12",
+          "daysLeft": -2
+        },
+        {
+          "id": "F5",
+          "checker": "OpenAI and Claude model retirements",
+          "severity": "error",
+          "title": "OpenAI model ID that shuts down",
+          "where": "src/lib/env.ts:124",
+          "link": "https://github.com/spliit-app/spliit/blob/f293974bb3f0da063c1ced76a4abeb48eddee1e3/src/lib/env.ts#L124",
+          "deadline": "GPT-5 and o3 shut down",
+          "date": "2026-12-11",
+          "daysLeft": 27
+        },
+        {
+          "id": "F6",
+          "checker": "OpenAI and Claude model retirements",
+          "severity": "error",
+          "title": "OpenAI model ID that shuts down",
+          "where": "src/lib/env.ts:128",
+          "link": "https://github.com/spliit-app/spliit/blob/f293974bb3f0da063c1ced76a4abeb48eddee1e3/src/lib/env.ts#L128",
+          "deadline": "GPT-5 and o3 shut down",
+          "date": "2026-12-11",
+          "daysLeft": 27
+        }
+      ],
+      "notListed": 0,
+      "clean": [
+        "Supabase CLI v3",
+        "Supabase platform changes",
+        "Prisma Accelerate shutdown"
+      ],
+      "notUsed": [
+        "Gemini 2.5 on the Gemini API",
+        "Google Custom Search JSON API",
+        "Google Perspective API shutdown",
+        "Deno Deploy and Val Town",
+        "ESLint 10",
+        "n8n 3.0 workflows"
+      ],
+      "notes": [
+        "Node.js 26 LTS: Node version the repo pins: an unpinned Node (no .nvmrc, .node-version or volta pin).",
+        "OpenAI and Claude model retirements: 2 of these are urgent: the model is already off or shuts down within 30 days.",
+        "OpenAI and Claude model retirements: The CLI's --fix rewrites 2 of these lines by itself (ID swaps and reasoning settings where it is safe).",
+        "Postgres 18 in Docker: Found 4 Postgres containers. A major bump on an existing volume shows up only against the old version of the file: run the CLI with --base origin/main on the PR."
+      ]
+    },
+    {
+      "ok": true,
+      "scanId": "S2",
+      "repo": "go-cart-io/cartogram-docker",
+      "commit": "644c840f8548eb2ddc91d96f43ab82f59f5100fa",
+      "today": "2026-11-14",
+      "filesInRepo": 10,
+      "filesRead": 6,
+      "findingsTotal": 1,
+      "findingsInWindow": 1,
+      "findings": [
+        {
+          "id": "F1",
+          "checker": "Postgres 18 in Docker",
+          "severity": "warning",
+          "title": "Postgres major past its final release",
+          "where": "docker-compose-dev.yml:32",
+          "link": "https://github.com/go-cart-io/cartogram-docker/blob/644c840f8548eb2ddc91d96f43ab82f59f5100fa/docker-compose-dev.yml#L32",
+          "deadline": "PostgreSQL 14 final release",
+          "date": "2026-11-12",
+          "daysLeft": -2
+        }
+      ],
+      "notListed": 0,
+      "clean": [
+        "Supabase CLI v3",
+        "Node.js 26 LTS",
+        "Supabase platform changes"
+      ],
+      "notUsed": [
+        "Prisma Accelerate shutdown",
+        "OpenAI and Claude model retirements",
+        "Gemini 2.5 on the Gemini API",
+        "Google Custom Search JSON API",
+        "Google Perspective API shutdown",
+        "Deno Deploy and Val Town",
+        "ESLint 10",
+        "n8n 3.0 workflows"
+      ],
+      "notes": [
+        "Node.js 26 LTS: Node version the repo pins: an unpinned Node (no .nvmrc, .node-version or volta pin).",
+        "Postgres 18 in Docker: Found 2 Postgres containers. A major bump on an existing volume shows up only against the old version of the file: run the CLI with --base origin/main on the PR."
+      ]
+    },
+    {
+      "ok": true,
+      "scanId": "S3",
+      "repo": "vaibhavchavhan45/blog-app-hono-cf-workers",
+      "commit": "dac024d0925007d57aa871f3036567ede6da8d04",
+      "today": "2026-11-14",
+      "filesInRepo": 28,
+      "filesRead": 23,
+      "findingsTotal": 5,
+      "findingsInWindow": 5,
+      "findings": [
+        {
+          "id": "F1",
+          "checker": "Node.js 26 LTS",
+          "severity": "note",
+          "title": "Native addons must be rebuilt or have prebuilt binaries for NODE_MODULE_VERSION 147",
+          "where": "package-lock.json:1",
+          "link": "https://github.com/vaibhavchavhan45/blog-app-hono-cf-workers/blob/dac024d0925007d57aa871f3036567ede6da8d04/package-lock.json#L1",
+          "deadline": "Node.js 26 becomes LTS",
+          "date": "2026-10-28",
+          "daysLeft": -17
+        },
+        {
+          "id": "F2",
+          "checker": "Prisma Accelerate shutdown",
+          "severity": "error",
+          "title": "`@prisma/extension-accelerate` is a dependency",
+          "where": "package.json:11",
+          "link": "https://github.com/vaibhavchavhan45/blog-app-hono-cf-workers/blob/dac024d0925007d57aa871f3036567ede6da8d04/package.json#L11",
+          "deadline": "Prisma Accelerate shuts down",
+          "date": "2026-12-01",
+          "daysLeft": 17
+        },
+        {
+          "id": "F3",
+          "checker": "Prisma Accelerate shutdown",
+          "severity": "error",
+          "title": "Imports `@prisma/client/edge`",
+          "where": "src/lib/accelerateClient.ts:1",
+          "link": "https://github.com/vaibhavchavhan45/blog-app-hono-cf-workers/blob/dac024d0925007d57aa871f3036567ede6da8d04/src/lib/accelerateClient.ts#L1",
+          "deadline": "Prisma Accelerate shuts down",
+          "date": "2026-12-01",
+          "daysLeft": 17
+        },
+        {
+          "id": "F4",
+          "checker": "Prisma Accelerate shutdown",
+          "severity": "error",
+          "title": "Imports the Accelerate extension",
+          "where": "src/lib/accelerateClient.ts:2",
+          "link": "https://github.com/vaibhavchavhan45/blog-app-hono-cf-workers/blob/dac024d0925007d57aa871f3036567ede6da8d04/src/lib/accelerateClient.ts#L2",
+          "deadline": "Prisma Accelerate shuts down",
+          "date": "2026-12-01",
+          "daysLeft": 17
+        },
+        {
+          "id": "F5",
+          "checker": "Prisma Accelerate shutdown",
+          "severity": "error",
+          "title": "`.$extends(withAccelerate())` on the Prisma Client",
+          "where": "src/lib/accelerateClient.ts:7",
+          "link": "https://github.com/vaibhavchavhan45/blog-app-hono-cf-workers/blob/dac024d0925007d57aa871f3036567ede6da8d04/src/lib/accelerateClient.ts#L7",
+          "deadline": "Prisma Accelerate shuts down",
+          "date": "2026-12-01",
+          "daysLeft": 17
+        }
+      ],
+      "notListed": 0,
+      "clean": [
+        "Supabase CLI v3",
+        "Supabase platform changes",
+        "Postgres 18 in Docker"
+      ],
+      "notUsed": [
+        "OpenAI and Claude model retirements",
+        "Gemini 2.5 on the Gemini API",
+        "Google Custom Search JSON API",
+        "Google Perspective API shutdown",
+        "Deno Deploy and Val Town",
+        "ESLint 10",
+        "n8n 3.0 workflows"
+      ],
+      "notes": [
+        "Node.js 26 LTS: Node version the repo pins: an unpinned Node (no .nvmrc, .node-version or volta pin).",
+        "Prisma Accelerate shutdown: Source-code findings here come from text patterns. The CLI reads the TypeScript syntax tree, rewrites the safe cases and also checks edge routes."
+      ]
+    },
+    {
+      "ok": true,
+      "scanId": "S4",
+      "repo": "5ouma/reproxy",
+      "commit": "0d13b3f9821181274fe1abfa92db704855924b0f",
+      "today": "2026-11-14",
+      "filesInRepo": 35,
+      "filesRead": 21,
+      "findingsTotal": 1,
+      "findingsInWindow": 0,
+      "findings": [],
+      "notListed": 0,
+      "clean": [
+        "Supabase CLI v3",
+        "Node.js 26 LTS",
+        "Supabase platform changes"
+      ],
+      "notUsed": [
+        "Prisma Accelerate shutdown",
+        "OpenAI and Claude model retirements",
+        "Gemini 2.5 on the Gemini API",
+        "Google Custom Search JSON API",
+        "Google Perspective API shutdown",
+        "Postgres 18 in Docker",
+        "ESLint 10",
+        "n8n 3.0 workflows"
+      ],
+      "notes": [
+        "Node.js 26 LTS: Node version the repo pins: an unpinned Node (no .nvmrc, .node-version or volta pin)."
+      ]
+    },
+    {
+      "ok": true,
+      "scanId": "S5",
+      "repo": "getzep/graphiti",
+      "commit": "3ed02527499d4eb3b2eb133d716898dc89d7cc99",
+      "today": "2026-11-14",
+      "filesInRepo": 424,
+      "filesRead": 96,
+      "findingsTotal": 10,
+      "findingsInWindow": 10,
+      "findings": [
+        {
+          "id": "F1",
+          "checker": "Gemini 2.5 on the Gemini API",
+          "severity": "warning",
+          "title": "Gemini 2.5 Pro / Flash model ID",
+          "where": "graphiti_core/llm_client/gemini_client.py:56",
+          "link": "https://github.com/getzep/graphiti/blob/3ed02527499d4eb3b2eb133d716898dc89d7cc99/graphiti_core/llm_client/gemini_client.py#L56",
+          "deadline": "Gemini 2.5 Pro and Flash rerouted",
+          "date": "2026-12-01",
+          "daysLeft": 17
+        },
+        {
+          "id": "F2",
+          "checker": "Gemini 2.5 on the Gemini API",
+          "severity": "warning",
+          "title": "Gemini 2.5 Pro / Flash model ID",
+          "where": "graphiti_core/llm_client/gemini_client.py:57",
+          "link": "https://github.com/getzep/graphiti/blob/3ed02527499d4eb3b2eb133d716898dc89d7cc99/graphiti_core/llm_client/gemini_client.py#L57",
+          "deadline": "Gemini 2.5 Pro and Flash rerouted",
+          "date": "2026-12-01",
+          "daysLeft": 17
+        },
+        {
+          "id": "F3",
+          "checker": "OpenAI and Claude model retirements",
+          "severity": "error",
+          "title": "OpenAI model ID that shuts down",
+          "where": "examples/azure-openai/.env.example:9",
+          "link": "https://github.com/getzep/graphiti/blob/3ed02527499d4eb3b2eb133d716898dc89d7cc99/examples/azure-openai/.env.example#L9",
+          "deadline": "GPT-5 and o3 shut down",
+          "date": "2026-12-11",
+          "daysLeft": 27
+        },
+        {
+          "id": "F4",
+          "checker": "OpenAI and Claude model retirements",
+          "severity": "error",
+          "title": "OpenAI model ID that shuts down",
+          "where": "graphiti_core/cross_encoder/openai_reranker_client.py:32",
+          "link": "https://github.com/getzep/graphiti/blob/3ed02527499d4eb3b2eb133d716898dc89d7cc99/graphiti_core/cross_encoder/openai_reranker_client.py#L32",
+          "deadline": "GPT-4o and GPT-4.1 shut down",
+          "date": "2027-01-14",
+          "daysLeft": 61
+        },
+        {
+          "id": "F5",
+          "checker": "OpenAI and Claude model retirements",
+          "severity": "error",
+          "title": "OpenAI model ID that shuts down",
+          "where": "graphiti_core/llm_client/openai_generic_client.py:35",
+          "link": "https://github.com/getzep/graphiti/blob/3ed02527499d4eb3b2eb133d716898dc89d7cc99/graphiti_core/llm_client/openai_generic_client.py#L35",
+          "deadline": "GPT-4o and GPT-4.1 shut down",
+          "date": "2027-01-14",
+          "daysLeft": 61
+        },
+        {
+          "id": "F6",
+          "checker": "OpenAI and Claude model retirements",
+          "severity": "error",
+          "title": "`temperature` / `top_p` on a reasoning model",
+          "where": "graphiti_core/cross_encoder/openai_reranker_client.py:87",
+          "link": "https://github.com/getzep/graphiti/blob/3ed02527499d4eb3b2eb133d716898dc89d7cc99/graphiti_core/cross_encoder/openai_reranker_client.py#L87",
+          "deadline": "",
+          "date": ""
+        },
+        {
+          "id": "F7",
+          "checker": "OpenAI and Claude model retirements",
+          "severity": "error",
+          "title": "`temperature` / `top_p` on a reasoning model",
+          "where": "graphiti_core/llm_client/openai_generic_client.py:157",
+          "link": "https://github.com/getzep/graphiti/blob/3ed02527499d4eb3b2eb133d716898dc89d7cc99/graphiti_core/llm_client/openai_generic_client.py#L157",
+          "deadline": "",
+          "date": ""
+        },
+        {
+          "id": "F8",
+          "checker": "OpenAI and Claude model retirements",
+          "severity": "warning",
+          "title": "`max_tokens` on a reasoning model",
+          "where": "graphiti_core/cross_encoder/openai_reranker_client.py:87",
+          "link": "https://github.com/getzep/graphiti/blob/3ed02527499d4eb3b2eb133d716898dc89d7cc99/graphiti_core/cross_encoder/openai_reranker_client.py#L87",
+          "deadline": "",
+          "date": ""
+        },
+        {
+          "id": "F9",
+          "checker": "OpenAI and Claude model retirements",
+          "severity": "warning",
+          "title": "Sets `temperature` / `top_p` / `top_k` on Claude",
+          "where": "graphiti_core/llm_client/anthropic_client.py:262",
+          "link": "https://github.com/getzep/graphiti/blob/3ed02527499d4eb3b2eb133d716898dc89d7cc99/graphiti_core/llm_client/anthropic_client.py#L262",
+          "deadline": "",
+          "date": ""
+        },
+        {
+          "id": "F10",
+          "checker": "OpenAI and Claude model retirements",
+          "severity": "warning",
+          "title": "`max_tokens` on a reasoning model",
+          "where": "graphiti_core/llm_client/openai_generic_client.py:157",
+          "link": "https://github.com/getzep/graphiti/blob/3ed02527499d4eb3b2eb133d716898dc89d7cc99/graphiti_core/llm_client/openai_generic_client.py#L157",
+          "deadline": "",
+          "date": ""
+        }
+      ],
+      "notListed": 0,
+      "clean": [
+        "Supabase CLI v3",
+        "Node.js 26 LTS",
+        "Supabase platform changes"
+      ],
+      "notUsed": [
+        "Prisma Accelerate shutdown",
+        "Google Custom Search JSON API",
+        "Google Perspective API shutdown",
+        "Deno Deploy and Val Town",
+        "Postgres 18 in Docker",
+        "ESLint 10",
+        "n8n 3.0 workflows"
+      ],
+      "notes": [
+        "Node.js 26 LTS: Node version the repo pins: an unpinned Node (no .nvmrc, .node-version or volta pin).",
+        "OpenAI and Claude model retirements: 1 of these are urgent: the model is already off or shuts down within 30 days.",
+        "OpenAI and Claude model retirements: The CLI's --fix rewrites 7 of these lines by itself (ID swaps and reasoning settings where it is safe).",
+        "Findings with an empty date belong to a checker that covers several deadlines; explain_finding has the details."
+      ]
+    }
+  ]
+}

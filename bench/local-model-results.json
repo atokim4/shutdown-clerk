@@ -1,0 +1,187 @@
+{
+  "model": "LiquidAI/LFM2.5-1.2B-Instruct-ONNX",
+  "dtype": "q4",
+  "backend": "onnxruntime-node, CPU",
+  "loadMs": 1949,
+  "today": "2026-11-14",
+  "runs": [
+    {
+      "repo": "go-cart-io/cartogram-docker",
+      "question": "What breaks in go-cart-io/cartogram-docker before March 2027?",
+      "ms": 412883,
+      "error": null,
+      "modelCalls": [
+        {
+          "promptTokens": 2629,
+          "outputTokens": 102,
+          "ms": 131642,
+          "head": "You are the front desk of Dead"
+        },
+        {
+          "promptTokens": 3203,
+          "outputTokens": 318,
+          "ms": 278733,
+          "head": "You are the front desk of Dead"
+        }
+      ],
+      "path": [
+        "agent:deadline_desk",
+        "tool:website_scan_repo"
+      ],
+      "actionCalls": [
+        {
+          "name": "scan_repo",
+          "args": {
+            "repo": "go-cart-io/cartogram-docker",
+            "before": "2027-03-01"
+          }
+        }
+      ],
+      "answer": "Here are the key findings from the scan of **go-cart-io/cartogram-docker** (commit `644c840f8548eb2ddc91d96f43ab82f59f5100fa`) before March 2027:\n\n| Finding ID | Description | Severity | Date | Link |\n|------------|-------------|----------|------|------|\n| F1 | Postgres 18 in Docker | Warning | 2026‑11‑12 | [GitHub commit](https://github.com/go-cart-io/cartogram-docker/blob/644c840f8548eb2ddc91d96f43ab82f59f5100fa/docker-compose-dev.yml#L32) | Deadline: PostgreSQL 14 final release |\n\n**Additional notes:**\n- Node.js version pinned to 26 LTS is the only version mentioned in the repository.\n- A PostgreSQL 14 major bump appears in a container file, suggesting a potential upgrade path.\n- Other listed changes are non-breaking (e.g., Supabase CLI v3, Prisma Accelerate shutdown, etc.).\n\n**Recommendation:**  \nUpdate PostgreSQL to the latest stable version (≥15.4) to avoid the major bump. Review the `docker-compose-dev.yml` for any required configuration adjustments.\n\nLet me know if you’d like a detailed fix plan or further clarification.",
+      "score": {
+        "scannedRepo": true,
+        "beforeArgs": [
+          "2027-03-01"
+        ],
+        "expectedWhere": 1,
+        "namedOfExpected": 1,
+        "invented": [],
+        "commitNamed": true
+      }
+    },
+    {
+      "repo": "spliit-app/spliit",
+      "question": "What breaks in spliit-app/spliit before March 2027?",
+      "ms": 586607,
+      "error": null,
+      "modelCalls": [
+        {
+          "promptTokens": 2628,
+          "outputTokens": 108,
+          "ms": 132915,
+          "head": "You are the front desk of Dead"
+        },
+        {
+          "promptTokens": 3909,
+          "outputTokens": 512,
+          "ms": 446563,
+          "head": "You are the front desk of Dead"
+        }
+      ],
+      "path": [
+        "agent:deadline_desk",
+        "tool:website_scan_repo"
+      ],
+      "actionCalls": [
+        {
+          "name": "scan_repo",
+          "args": {
+            "repo": "spliit-app/spliit",
+            "before": "2027-03-01"
+          }
+        }
+      ],
+      "answer": "Here are the most urgent issues found in **spliit-app/spliit** before March 2027:\n\n| Finding | Description | Severity | Fix / Action | Link |\n|---------|-------------|----------|--------------|------|\n| **F1** | Node.js 26 LTS is now LTS; the repo still references it. | Note | Update `package-lock.json` to use a newer version (≥26) or remove the dependency entirely. | https://github.com/spliit-app/spliit/blob/f293974bb3f0da063c1ced76a4abeb48eddee1e3/package-lock.json#L1 |\n| **F2** | PostgreSQL 14 final release in a container file. | Error | Update the container Dockerfile to use Postgres 14 LTS or switch to a newer version. | https://github.com/spliit-app/spliit/blob/f293974bb3f0da063c1ced76a4abeb48eddee1e3/.devcontainer/docker-compose.yml#L23 |\n| **F3** | Floating Postgres tag on a data volume (warning). | Warning | Change the volume to a non-floating one or clean up the tag. | https://github.com/spliit-app/spliit/blob/f293974bb3f0da063c1ced76a4abeb48eddee1e3/.devcontainer/docker-compose.yml#L20 |\n| **F4** | Floating Postgres tag on a volume holding data (warning). | Warning | Same as F3 – adjust the volume or remove the tag. | https://github.com/spliit-app/spliit/blob/f293974bb3f0da063c1ced76a4abeb48eddee1e3/.devcontainer/docker-compose.yml#L16 |\n| **F5** | OpenAI/ Claude model retirements (error). | Error | The models are deprecated; consider migrating to a newer version or removing them. | https://github.com/spliit-app/spliit/src/lib/env.ts#L124 |\n| **F6** | OpenAI/ Claude model retirements (error",
+      "score": {
+        "scannedRepo": true,
+        "beforeArgs": [
+          "2027-03-01"
+        ],
+        "expectedWhere": 6,
+        "namedOfExpected": 3,
+        "invented": [
+          ".devcontainer/docker-compose.yml:16"
+        ],
+        "commitNamed": true
+      }
+    },
+    {
+      "repo": "vaibhavchavhan45/blog-app-hono-cf-workers",
+      "question": "What breaks in vaibhavchavhan45/blog-app-hono-cf-workers before March 2027?",
+      "ms": 548549,
+      "error": null,
+      "modelCalls": [
+        {
+          "promptTokens": 2636,
+          "outputTokens": 113,
+          "ms": 150286,
+          "head": "You are the front desk of Dead"
+        },
+        {
+          "promptTokens": 3756,
+          "outputTokens": 512,
+          "ms": 396316,
+          "head": "You are the front desk of Dead"
+        }
+      ],
+      "path": [
+        "agent:deadline_desk",
+        "tool:website_scan_repo"
+      ],
+      "actionCalls": [
+        {
+          "name": "scan_repo",
+          "args": {
+            "repo": "vaibhavchavhan45/blog-app-hono-cf-workers",
+            "before": "2027-03-01"
+          }
+        }
+      ],
+      "answer": "Here are the current issues affecting the repository **vaibhavchavhan45/blog-app-hono-cf-workers** before March 2027:\n\n| Finding ID | Description | Severity | Date | Days Left | Link |\n|------------|-------------|----------|------|-----------|------|\n| F1 | Native addons must be rebuilt or have prebuilt binaries for NODE_MODULE_VERSION 147 | note | 2026‑10‑28 | [GitHub link](https://github.com/vaibhavchavhan45/blog-app-hono-cf-workers/blob/dac024d0925007d57aa871f3036567ede6da8d04/package-lock.json#L1) |\n| F2 | `@prisma/extension-accelerate` is a dependency | error | 2026‑12‑01 | 17 | [GitHub link](https://github.com/vaibhavchavhan45/blog-app-hono-cf-workers/blob/dac024d0925007d57aa871f3036567ede6da8d04/package.json) |\n| F3 | Imports `@prisma/client/edge` | error | 2026‑12‑01 | 17 | [GitHub link](https://github.com/vaibhavchavhan45/blog-app-hono-cf-workers/blob/dac024d0925007d57aa871f3036567ede6da8d04/src/lib/accelerateClient.ts#L1) |\n| F4 | Imports the Accelerate extension | error | 2026‑12‑01 | 17 | [GitHub link](https://github.com/vaibhavchavhan45/blog-app-hono-cf-workers/blob/dac024d0925007d57aa871f3036567ede6da8d04/src/lib/accelerateClient.ts#L2) |\n| F5 | `.$extends(withAccelerate())` on Prisma Client | error | 2026‑12‑01 | 17 | [GitHub link](https://github.com/vaibhavchavhan45/blog-app-hono-cf-workers/blob/dac024d0925007d57aa871f303",
+      "score": {
+        "scannedRepo": true,
+        "beforeArgs": [
+          "2027-03-01"
+        ],
+        "expectedWhere": 5,
+        "namedOfExpected": 3,
+        "invented": [],
+        "commitNamed": true
+      }
+    },
+    {
+      "repo": "5ouma/reproxy",
+      "question": "What breaks in 5ouma/reproxy before March 2027?",
+      "ms": 384289,
+      "error": null,
+      "modelCalls": [
+        {
+          "promptTokens": 2625,
+          "outputTokens": 86,
+          "ms": 174544,
+          "head": "You are the front desk of Dead"
+        },
+        {
+          "promptTokens": 2996,
+          "outputTokens": 143,
+          "ms": 208175,
+          "head": "You are the front desk of Dead"
+        }
+      ],
+      "path": [
+        "agent:deadline_desk",
+        "tool:website_scan_repo"
+      ],
+      "actionCalls": [
+        {
+          "name": "scan_repo",
+          "args": {
+            "repo": "5ouma/reproxy",
+            "before": "2027-03-01"
+          }
+        }
+      ],
+      "answer": "The scan of **5ouma/reproxy** up to **2027‑03‑01** identified one issue:\n\n- **Findings:** Node.js version mismatch – the repository expects Node 26 LTS, but the current version is not pinned (no `.nvmrc` or volta pin).  \n- **Fix:** Update the Node.js version to match the expected pinned version (Node 26 LTS).  \n- **Source:** The repository’s commit `0d13b3f9821181274fe1abfa92db704855924b0f` was scanned.\n\nNo other breaking changes were found. This check covers only the specified date range.",
+      "score": {
+        "scannedRepo": true,
+        "beforeArgs": [
+          "2027-03-01"
+        ],
+        "expectedWhere": 0,
+        "namedOfExpected": 0,
+        "invented": [],
+        "commitNamed": true
+      }
+    }
+  ]
+}

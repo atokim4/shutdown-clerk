@@ -1,0 +1,7 @@
+[
+  { "repo": "spliit-app/spliit", "why": "Postgres 18 image volume path (pg18-fix-prs RESULTS)" },
+  { "repo": "go-cart-io/cartogram-docker", "why": "Postgres 18 image volume path (pg18-fix-prs RESULTS)" },
+  { "repo": "vaibhavchavhan45/blog-app-hono-cf-workers", "why": "Prisma Accelerate on Workers (prisma-accelerate-exit RESULTS)" },
+  { "repo": "5ouma/reproxy", "why": "Deno Deploy app (deno-exit RESULTS)" },
+  { "repo": "getzep/graphiti", "why": "OpenAI model retirements (openai-dec11-retire RESULTS)" }
+]

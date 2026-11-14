@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "shutdown_clerk"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}
