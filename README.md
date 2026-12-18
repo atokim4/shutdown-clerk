@@ -177,7 +177,7 @@ Notes from reading every answer (2026-11-14):
 agentweb-check on every public agentic website found for the challenge.
 
 <!-- census:start -->
-Checked 2026-11-14 07:32 UTC against MVP Profile 0.2, reading only public agent files with
+Checked 2026-12-18 17:20 UTC against MVP Profile 0.2, reading only public agent files with
 `Origin: https://caller.example` and no credentials. "listed" is the challenge repository's `docs/agentic_websites.md`;
 "found" is a public challenge entry whose README links a live site. Full details per check: `census/results.json`.
 
@@ -188,19 +188,19 @@ its own origin skip CORS, but then no other site can call its network.
 
 | Kind | Site | Network | MUST failed | Required content missing | SHOULD not met | Could not read |
 |---|---|---|---|---|---|---|
-| listed | worldwideagenticweb.org/…/worldwide_agentic_web_widget.network.json | worldwide_agentic_web_widget | manifest.cors, network.cors | none | network.limits, links.cors | none |
+| listed | worldwideagenticweb.org/…/worldwide_agentic_web_widget.network.json | worldwide_agentic_web_widget | none | none | none | none |
 | found | jaw1jennaira.github.io/jennaira-store/ | jennaira_laptop | none | none | network.sly-data | none |
-| found | class-now.github.io/deadline-desk/deadline_desk | deadline_desk | none | none | none | none |
+| found | class-now.github.io/deadline-desk/deadline_desk | deadline_desk | manifest.get | none | none | none |
 | found | dawai-saathi-362.pages.dev/ | dawai_saathi | none | none | network.limits | none |
 | found | janaushadhi-price-desk.pages.dev/ | jan_aushadhi_prices | none | none | network.limits | none |
 | found | hkmpn9s6dh-commits.github.io/hackathon-2026-saddle-spoke/ | saddle_and_spoke | none | none | network.sly-data | none |
 | found | hkmpn9s6dh-commits.github.io/hackathon-2026-saddle-spoke/peer/ | bellwether_parts | none | manifest.router | none | none |
 | found | hkmpn9s6dh-commits.github.io/hackathon-2026-saddle-and-spoke/ | saddle_and_spoke | network.schema | none | network.limits | none |
 | found | pham-canh.github.io/trip-relay/ | skyline_air | none | none | network.sly-data | none |
-| found | gpaschercher-sudo.github.io/homeconnect-agentic-peer/ | homeconnect_scheduler | none | none | none | none |
-| found | gpaschercher-sudo.github.io/moveco-agentic-peer/ | moveco_dispatch | none | none | none | none |
-| found | gpaschercher-sudo.github.io/permitflow-agentic-peer/ | permitflow_advisor | none | none | none | none |
-| found | gpaschercher-sudo.github.io/powerflow-agentic-peer/ | powerflow_grid | none | none | none | none |
+| found | gpaschercher-sudo.github.io/homeconnect-agentic-peer/ | homeconnect_scheduler | none | none | network.sly-data | none |
+| found | gpaschercher-sudo.github.io/moveco-agentic-peer/ | moveco_dispatch | none | none | network.sly-data | none |
+| found | gpaschercher-sudo.github.io/permitflow-agentic-peer/ | permitflow_advisor | none | none | network.sly-data | none |
+| found | gpaschercher-sudo.github.io/powerflow-agentic-peer/ | powerflow_grid | none | none | network.sly-data | none |
 
 What the checks mean: run `node tools/agentweb-check.ts <url>` for any row; each failed line prints the spec sentence it tests.
 <!-- census:end -->

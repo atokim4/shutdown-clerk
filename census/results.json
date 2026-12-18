@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-11-14T07:32:11.550Z",
+  "checkedAt": "2026-12-18T17:20:23.758Z",
   "callerOrigin": "https://caller.example",
   "spec": "MVP Profile 0.2",
   "reports": [
@@ -8,7 +8,7 @@
       "target": "https://worldwideagenticweb.org/wp-content/plugins/wwaw-agent-widget/assets/worldwide_agentic_web_widget/v1.0.9/worldwide_agentic_web_widget.network.json",
       "manifestUrl": "https://worldwideagenticweb.org/wp-content/plugins/wwaw-agent-widget/assets/worldwide_agentic_web_widget/v1.0.9/agent-manifest.json",
       "network": "worldwide_agentic_web_widget",
-      "networkUrl": "https://worldwideagenticweb.org/wp-content/plugins/wwaw-agent-widget/assets/worldwide_agentic_web_widget/v1.0.9/worldwide_agentic_web_widget.network.json",
+      "networkUrl": "https://worldwideagenticweb.org/worldwide_agentic_web_widget.network.json",
       "results": [
         {
           "id": "site.https",
@@ -30,9 +30,9 @@
           "id": "manifest.cors",
           "level": "MUST",
           "section": "3.2",
-          "outcome": "fail",
+          "outcome": "pass",
           "rule": "Cross-origin artifacts MUST be published with appropriate CORS headers. (Section 3.4: a site used only on its own origin needs none; this checks the site as a peer other sites can call.)",
-          "detail": "no Access-Control-Allow-Origin header for Origin https://caller.example"
+          "detail": "Access-Control-Allow-Origin: *"
         },
         {
           "id": "manifest.networks",
@@ -56,7 +56,7 @@
           "section": "3.3",
           "outcome": "pass",
           "rule": "agent-manifest.json: One or more networks with name, front_man, and hocon; top-site LLM router metadata; peer policy (...) Public GET from the derived site base; CORS enabled for callers.",
-          "detail": "peer_policy open, allowed_peers 0"
+          "detail": "peer_policy closed, allowed_peers 1"
         },
         {
           "id": "manifest.no-keys",
@@ -72,7 +72,7 @@
           "section": "3.2",
           "outcome": "pass",
           "rule": "If no exact match exists, it MUST fail rather than select another published network.",
-          "detail": "worldwide_agentic_web_widget is the entry whose hocon is this file"
+          "detail": "worldwide_agentic_web_widget is listed"
         },
         {
           "id": "network.get",
@@ -80,15 +80,15 @@
           "section": "3.3",
           "outcome": "pass",
           "rule": "Network definition: HTTP(S) location declared by the manifest; public GET access. When retrieved from another origin, the publisher MUST permit browser access using standard cross-origin controls.",
-          "detail": "HTTP 200, 27.9 KB of JSON"
+          "detail": "HTTP 200, 2.9 KB of JSON"
         },
         {
           "id": "network.cors",
           "level": "MUST",
           "section": "3.3",
-          "outcome": "fail",
+          "outcome": "pass",
           "rule": "Cross-origin artifacts MUST be published with appropriate CORS headers. (Section 3.4: a site used only on its own origin needs none; this checks the site as a peer other sites can call.)",
-          "detail": "no Access-Control-Allow-Origin header for Origin https://caller.example"
+          "detail": "Access-Control-Allow-Origin: *"
         },
         {
           "id": "network.resolved",
@@ -104,7 +104,7 @@
           "section": "2",
           "outcome": "pass",
           "rule": "The canonical representation MUST follow the Neuro SAN Agent Network HOCON File Reference as a working schema for the agent network description.",
-          "detail": "the reference runtime's validator accepts all 4 agents"
+          "detail": "the reference runtime's validator accepts all 2 agents"
         },
         {
           "id": "network.front-agent",
@@ -120,7 +120,7 @@
           "section": "2.1",
           "outcome": "pass",
           "rule": "Internal Agent definitions: Each agent has a unique name (...), a function description, instructions when it uses an LLM, and a list of agents or tools it may call.",
-          "detail": "4 agents, unique names, each with a description and instructions"
+          "detail": "2 agents, unique names, each with a description and instructions"
         },
         {
           "id": "network.inputs",
@@ -150,9 +150,9 @@
           "id": "network.limits",
           "level": "SHOULD",
           "section": "3.1",
-          "outcome": "fail",
+          "outcome": "pass",
           "rule": "Limits SHOULD be configurable by network, subject to runtime-defined maximums.",
-          "detail": "no max_steps: only the runtime's defaults bound it"
+          "detail": "max_steps 6"
         },
         {
           "id": "network.no-keys",
@@ -174,12 +174,12 @@
           "id": "links.cors",
           "level": "SHOULD",
           "section": "3.3",
-          "outcome": "fail",
+          "outcome": "pass",
           "rule": "Cross-origin artifacts MUST be published with appropriate CORS headers. (Section 3.4: a site used only on its own origin needs none; this checks the site as a peer other sites can call.)",
-          "detail": "no Access-Control-Allow-Origin header for Origin https://caller.example"
+          "detail": "Access-Control-Allow-Origin: *"
         }
       ],
-      "failedMust": 2,
+      "failedMust": 0,
       "failedRequired": 0,
       "inconclusive": 0
     },
@@ -368,7 +368,7 @@
       "target": "https://class-now.github.io/deadline-desk/deadline_desk",
       "manifestUrl": "https://class-now.github.io/deadline-desk/agent-manifest.json",
       "network": "deadline_desk",
-      "networkUrl": "https://class-now.github.io/deadline-desk/deadline_desk.network.json",
+      "networkUrl": null,
       "results": [
         {
           "id": "site.https",
@@ -382,164 +382,12 @@
           "id": "manifest.get",
           "level": "MUST",
           "section": "3.3",
-          "outcome": "pass",
+          "outcome": "fail",
           "rule": "agent-manifest.json: One or more networks with name, front_man, and hocon; top-site LLM router metadata; peer policy (...) Public GET from the derived site base; CORS enabled for callers.",
-          "detail": "HTTP 200, JSON object"
-        },
-        {
-          "id": "manifest.cors",
-          "level": "MUST",
-          "section": "3.2",
-          "outcome": "pass",
-          "rule": "Cross-origin artifacts MUST be published with appropriate CORS headers. (Section 3.4: a site used only on its own origin needs none; this checks the site as a peer other sites can call.)",
-          "detail": "Access-Control-Allow-Origin: *"
-        },
-        {
-          "id": "manifest.networks",
-          "level": "REQUIRED",
-          "section": "3.3",
-          "outcome": "pass",
-          "rule": "agent-manifest.json: One or more networks with name, front_man, and hocon; top-site LLM router metadata; peer policy (...) Public GET from the derived site base; CORS enabled for callers.",
-          "detail": "1 network(s): deadline_desk"
-        },
-        {
-          "id": "manifest.router",
-          "level": "REQUIRED",
-          "section": "3.3",
-          "outcome": "pass",
-          "rule": "agent-manifest.json: One or more networks with name, front_man, and hocon; top-site LLM router metadata; peer policy (...) Public GET from the derived site base; CORS enabled for callers.",
-          "detail": "llm_router.base_url https://api.otari.ai/api/v1"
-        },
-        {
-          "id": "manifest.peer-policy",
-          "level": "REQUIRED",
-          "section": "3.3",
-          "outcome": "pass",
-          "rule": "agent-manifest.json: One or more networks with name, front_man, and hocon; top-site LLM router metadata; peer policy (...) Public GET from the derived site base; CORS enabled for callers.",
-          "detail": "peer_policy closed, allowed_peers 0"
-        },
-        {
-          "id": "manifest.no-keys",
-          "level": "MUST",
-          "section": "4",
-          "outcome": "pass",
-          "rule": "Users' keys MUST never appear in URLs, manifests, network specifications, prompts, action arguments, traces, analytics, or peer requests.",
-          "detail": "nothing shaped like a key or token in the manifest"
-        },
-        {
-          "id": "manifest.exact-name",
-          "level": "MUST",
-          "section": "3.2",
-          "outcome": "pass",
-          "rule": "If no exact match exists, it MUST fail rather than select another published network.",
-          "detail": "deadline_desk is listed"
-        },
-        {
-          "id": "network.get",
-          "level": "MUST",
-          "section": "3.3",
-          "outcome": "pass",
-          "rule": "Network definition: HTTP(S) location declared by the manifest; public GET access. When retrieved from another origin, the publisher MUST permit browser access using standard cross-origin controls.",
-          "detail": "HTTP 200, 5.7 KB of JSON"
-        },
-        {
-          "id": "network.cors",
-          "level": "MUST",
-          "section": "3.3",
-          "outcome": "pass",
-          "rule": "Cross-origin artifacts MUST be published with appropriate CORS headers. (Section 3.4: a site used only on its own origin needs none; this checks the site as a peer other sites can call.)",
-          "detail": "Access-Control-Allow-Origin: *"
-        },
-        {
-          "id": "network.resolved",
-          "level": "MUST",
-          "section": "2",
-          "outcome": "pass",
-          "rule": "The published form MUST preserve the Neuro SAN data model and MUST NOT depend on local includes, environment substitutions, or publisher-only file paths.",
-          "detail": "resolved JSON: no ${...} substitutions or local file paths"
-        },
-        {
-          "id": "network.schema",
-          "level": "MUST",
-          "section": "2",
-          "outcome": "pass",
-          "rule": "The canonical representation MUST follow the Neuro SAN Agent Network HOCON File Reference as a working schema for the agent network description.",
-          "detail": "the reference runtime's validator accepts all 1 agents"
-        },
-        {
-          "id": "network.front-agent",
-          "level": "REQUIRED",
-          "section": "2.1",
-          "outcome": "pass",
-          "rule": "Identity and metadata: A stable network name, a short description, and the name of its front agent.",
-          "detail": "front agent deadline_desk_assistant"
-        },
-        {
-          "id": "network.agents",
-          "level": "REQUIRED",
-          "section": "2.1",
-          "outcome": "pass",
-          "rule": "Internal Agent definitions: Each agent has a unique name (...), a function description, instructions when it uses an LLM, and a list of agents or tools it may call.",
-          "detail": "1 agents, unique names, each with a description and instructions"
-        },
-        {
-          "id": "network.inputs",
-          "level": "REQUIRED",
-          "section": "2.1",
-          "outcome": "pass",
-          "rule": "Invocation schemas: Callable agents and tools expose JSON Schema-compatible inputs.",
-          "detail": "every declared input is a JSON Schema object"
-        },
-        {
-          "id": "network.declarative",
-          "level": "INFO",
-          "section": "2.2",
-          "outcome": "pass",
-          "rule": "The minimum interoperable network definition MUST be declarative data.",
-          "detail": "no coded tools: the whole network is data"
-        },
-        {
-          "id": "network.sly-data",
-          "level": "INFO",
-          "section": "2.1",
-          "outcome": "pass",
-          "rule": "Private data is separate from chat content and is deny-by-default across agent-site boundaries. A network MUST explicitly name fields that may pass downstream or upstream.",
-          "detail": "no external networks referenced; 0 agents declare allow rules"
-        },
-        {
-          "id": "network.limits",
-          "level": "SHOULD",
-          "section": "3.1",
-          "outcome": "pass",
-          "rule": "Limits SHOULD be configurable by network, subject to runtime-defined maximums.",
-          "detail": "max_steps 12"
-        },
-        {
-          "id": "network.no-keys",
-          "level": "MUST",
-          "section": "4",
-          "outcome": "pass",
-          "rule": "Users' keys MUST never appear in URLs, manifests, network specifications, prompts, action arguments, traces, analytics, or peer requests.",
-          "detail": "nothing shaped like a key or token in the network"
-        },
-        {
-          "id": "links.shape",
-          "level": "SHOULD",
-          "section": "3.3",
-          "outcome": "pass",
-          "rule": "links.json: Publisher-owned default peer-network bindings (...) Public GET.",
-          "detail": "links.json has a networks map"
-        },
-        {
-          "id": "links.cors",
-          "level": "SHOULD",
-          "section": "3.3",
-          "outcome": "pass",
-          "rule": "Cross-origin artifacts MUST be published with appropriate CORS headers. (Section 3.4: a site used only on its own origin needs none; this checks the site as a peer other sites can call.)",
-          "detail": "Access-Control-Allow-Origin: *"
+          "detail": "HTTP 404 for https://class-now.github.io/deadline-desk/agent-manifest.json"
         }
       ],
-      "failedMust": 0,
+      "failedMust": 1,
       "failedRequired": 0,
       "inconclusive": 0
     },
@@ -1644,7 +1492,7 @@
           "section": "3.3",
           "outcome": "pass",
           "rule": "agent-manifest.json: One or more networks with name, front_man, and hocon; top-site LLM router metadata; peer policy (...) Public GET from the derived site base; CORS enabled for callers.",
-          "detail": "peer_policy closed, allowed_peers 0"
+          "detail": "peer_policy closed, allowed_peers 1"
         },
         {
           "id": "manifest.no-keys",
@@ -1660,7 +1508,7 @@
           "section": "3.3",
           "outcome": "pass",
           "rule": "Network definition: HTTP(S) location declared by the manifest; public GET access. When retrieved from another origin, the publisher MUST permit browser access using standard cross-origin controls.",
-          "detail": "HTTP 200, 5.0 KB of JSON"
+          "detail": "HTTP 200, 6.2 KB of JSON"
         },
         {
           "id": "network.cors",
@@ -1720,11 +1568,19 @@
         },
         {
           "id": "network.sly-data",
-          "level": "INFO",
+          "level": "SHOULD",
           "section": "2.1",
-          "outcome": "pass",
+          "outcome": "fail",
           "rule": "Private data is separate from chat content and is deny-by-default across agent-site boundaries. A network MUST explicitly name fields that may pass downstream or upstream.",
-          "detail": "no external networks referenced; 0 agents declare allow rules"
+          "detail": "agents that call other sites without an allow block: homeconnect_assistant. The runtime then passes no private fields (deny by default); an explicit empty allow block says so in the file"
+        },
+        {
+          "id": "network.peer-https",
+          "level": "MUST",
+          "section": "3.2",
+          "outcome": "pass",
+          "rule": "HTTPS is required except during local development.",
+          "detail": "1 peer reference(s), all https"
         },
         {
           "id": "network.limits",
@@ -1816,7 +1672,7 @@
           "section": "3.3",
           "outcome": "pass",
           "rule": "agent-manifest.json: One or more networks with name, front_man, and hocon; top-site LLM router metadata; peer policy (...) Public GET from the derived site base; CORS enabled for callers.",
-          "detail": "peer_policy closed, allowed_peers 0"
+          "detail": "peer_policy closed, allowed_peers 1"
         },
         {
           "id": "manifest.no-keys",
@@ -1832,7 +1688,7 @@
           "section": "3.3",
           "outcome": "pass",
           "rule": "Network definition: HTTP(S) location declared by the manifest; public GET access. When retrieved from another origin, the publisher MUST permit browser access using standard cross-origin controls.",
-          "detail": "HTTP 200, 5.1 KB of JSON"
+          "detail": "HTTP 200, 6.3 KB of JSON"
         },
         {
           "id": "network.cors",
@@ -1892,11 +1748,19 @@
         },
         {
           "id": "network.sly-data",
-          "level": "INFO",
+          "level": "SHOULD",
           "section": "2.1",
-          "outcome": "pass",
+          "outcome": "fail",
           "rule": "Private data is separate from chat content and is deny-by-default across agent-site boundaries. A network MUST explicitly name fields that may pass downstream or upstream.",
-          "detail": "no external networks referenced; 0 agents declare allow rules"
+          "detail": "agents that call other sites without an allow block: moveco_assistant. The runtime then passes no private fields (deny by default); an explicit empty allow block says so in the file"
+        },
+        {
+          "id": "network.peer-https",
+          "level": "MUST",
+          "section": "3.2",
+          "outcome": "pass",
+          "rule": "HTTPS is required except during local development.",
+          "detail": "1 peer reference(s), all https"
         },
         {
           "id": "network.limits",
@@ -1988,7 +1852,7 @@
           "section": "3.3",
           "outcome": "pass",
           "rule": "agent-manifest.json: One or more networks with name, front_man, and hocon; top-site LLM router metadata; peer policy (...) Public GET from the derived site base; CORS enabled for callers.",
-          "detail": "peer_policy closed, allowed_peers 0"
+          "detail": "peer_policy closed, allowed_peers 1"
         },
         {
           "id": "manifest.no-keys",
@@ -2004,7 +1868,7 @@
           "section": "3.3",
           "outcome": "pass",
           "rule": "Network definition: HTTP(S) location declared by the manifest; public GET access. When retrieved from another origin, the publisher MUST permit browser access using standard cross-origin controls.",
-          "detail": "HTTP 200, 5.0 KB of JSON"
+          "detail": "HTTP 200, 6.2 KB of JSON"
         },
         {
           "id": "network.cors",
@@ -2064,11 +1928,19 @@
         },
         {
           "id": "network.sly-data",
-          "level": "INFO",
+          "level": "SHOULD",
           "section": "2.1",
-          "outcome": "pass",
+          "outcome": "fail",
           "rule": "Private data is separate from chat content and is deny-by-default across agent-site boundaries. A network MUST explicitly name fields that may pass downstream or upstream.",
-          "detail": "no external networks referenced; 0 agents declare allow rules"
+          "detail": "agents that call other sites without an allow block: permitflow_assistant. The runtime then passes no private fields (deny by default); an explicit empty allow block says so in the file"
+        },
+        {
+          "id": "network.peer-https",
+          "level": "MUST",
+          "section": "3.2",
+          "outcome": "pass",
+          "rule": "HTTPS is required except during local development.",
+          "detail": "1 peer reference(s), all https"
         },
         {
           "id": "network.limits",
@@ -2160,7 +2032,7 @@
           "section": "3.3",
           "outcome": "pass",
           "rule": "agent-manifest.json: One or more networks with name, front_man, and hocon; top-site LLM router metadata; peer policy (...) Public GET from the derived site base; CORS enabled for callers.",
-          "detail": "peer_policy closed, allowed_peers 0"
+          "detail": "peer_policy closed, allowed_peers 1"
         },
         {
           "id": "manifest.no-keys",
@@ -2176,7 +2048,7 @@
           "section": "3.3",
           "outcome": "pass",
           "rule": "Network definition: HTTP(S) location declared by the manifest; public GET access. When retrieved from another origin, the publisher MUST permit browser access using standard cross-origin controls.",
-          "detail": "HTTP 200, 5.0 KB of JSON"
+          "detail": "HTTP 200, 6.2 KB of JSON"
         },
         {
           "id": "network.cors",
@@ -2236,11 +2108,19 @@
         },
         {
           "id": "network.sly-data",
-          "level": "INFO",
+          "level": "SHOULD",
           "section": "2.1",
-          "outcome": "pass",
+          "outcome": "fail",
           "rule": "Private data is separate from chat content and is deny-by-default across agent-site boundaries. A network MUST explicitly name fields that may pass downstream or upstream.",
-          "detail": "no external networks referenced; 0 agents declare allow rules"
+          "detail": "agents that call other sites without an allow block: powerflow_assistant. The runtime then passes no private fields (deny by default); an explicit empty allow block says so in the file"
+        },
+        {
+          "id": "network.peer-https",
+          "level": "MUST",
+          "section": "3.2",
+          "outcome": "pass",
+          "rule": "HTTPS is required except during local development.",
+          "detail": "1 peer reference(s), all https"
         },
         {
           "id": "network.limits",
