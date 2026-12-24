@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { GitHubConsent, type ConsentAnswer } from "../src/desk/consent.ts";
 import { deadlineOf, timetable } from "../src/desk/deadlines.ts";
 import { deskActions } from "../src/desk/actions.ts";
-import { Desk, explain, plan, summarize, type ScanRecord } from "../src/desk/desk.ts";
+import { deadlinesAnswer, Desk, explain, plan, summarize, type ScanRecord } from "../src/desk/desk.ts";
 import { FakeWeb, SAMPLE_REPO, SHA } from "./helpers/fake-web.ts";
 
 const TODAY = "2026-11-14";
@@ -132,6 +132,38 @@ describe("scan listeners", () => {
   });
 });
 
+describe("a scan of something that is not a repository", () => {
+  it("brings the timetable along for the agents, and contacts nothing", async () => {
+    const { desk, web, asked } = deskWith("always");
+    const scan = (source?: "agent" | "webmcp") => deskActions(desk, source).find((a) => a.name === "scan_repo")!.execute({ repo: "Deno Deploy" }) as Promise<any>;
+    const r = await scan();
+    expect(r.ok).toBe(false);
+    expect(r.reason).toMatch(/doesn't look like a repository.*timetable\..*Deno Deploy shuts down: about 2027-04-09/s);
+    expect((await scan("webmcp")).reason).not.toContain("timetable");
+    expect([asked, web.requests]).toEqual([[], []]);
+  });
+});
+
+describe("a date limit the model made up", () => {
+  it("a day that has passed never hides findings or deadlines", async () => {
+    const { desk } = deskWith("always");
+    const run = (name: string, args: Record<string, unknown>) => deskActions(desk).find((a) => a.name === name)!.execute(args) as Promise<any>;
+    const heard: unknown[] = [];
+    desk.onScan((_s, ctx) => heard.push(ctx));
+    const all = await run("scan_repo", { repo: "acme/shop" });
+    const past = await run("scan_repo", { repo: "acme/shop", before: "2024-06-15" });
+    expect(all.findingsInWindow).toBeGreaterThan(0);
+    expect(past.findingsInWindow).toBe(all.findingsInWindow);
+    expect(past.answer).toContain("The date limit 2024-06-15 has already passed, so this covers every date.");
+    expect(all.answer).not.toContain("already passed, so");
+    expect(heard[1]).toEqual({ source: "agent" });
+    expect((await run("list_deadlines", { before: "2024-06-15" })).deadlines).toEqual((await run("list_deadlines", {})).deadlines);
+    expect((await run("plan_fixes", { scanId: "S1", before: "2024-06-15" })).steps).toEqual((await run("plan_fixes", { scanId: "S1" })).steps);
+    // Today and later still count as limits.
+    expect((await run("scan_repo", { repo: "acme/shop", before: TODAY })).findingsInWindow).toBeLessThan(all.findingsInWindow);
+  });
+});
+
 describe("summaries for the agents", () => {
   it("filters by the date limit and keeps undated findings", async () => {
     const { desk } = deskWith("allow");
@@ -175,6 +207,44 @@ describe("summaries for the agents", () => {
     const d = explain(r, gpt.id.toLowerCase());
     expect(d).toMatchObject({ ok: true, where: "src/ai.ts:4", source: "https://developers.openai.com/api/docs/deprecations", deadlineWhat: expect.stringContaining("gpt-4o") });
     expect(explain(r, "F99")).toMatchObject({ ok: false, reason: expect.stringContaining("F1 to F") });
+  });
+});
+
+describe("ready-made answers for the small model", () => {
+  it("state only the scan's own facts: count, every deadline, real places, the first fix", async () => {
+    const { desk } = deskWith("allow");
+    const r = await scanned(desk);
+    const s = summarize(r);
+    expect(s.answer).toContain(`Scan S1: acme/shop at commit ${SHA.slice(0, 7)}`);
+    expect(s.answer).toContain(`${s.findingsTotal} findings:`);
+    for (const step of plan(r).steps) expect(s.answer).toContain(step.deadline);
+    const first = r.findings[0]!;
+    expect(s.answer).toContain(`Fix first: ${first.title} (${first.file}:${first.line}). ${first.fix}`);
+    const known = new Set(r.findings.map((f) => `${f.file}:${f.line}`));
+    const listed = s.answer.split("\n").filter((l) => l.startsWith("- ")).flatMap((l) => l.match(/[\w./-]+\.\w+:\d+/g) ?? []);
+    expect(listed.length).toBeGreaterThan(0);
+    for (const where of listed) expect(known).toContain(where);
+  });
+
+  it("say what could not be read, also when nothing was found", async () => {
+    const { desk } = deskWith("allow");
+    const r = { ...(await scanned(desk)), listTruncated: true, unreadable: ["a.ts", "b.ts"] };
+    for (const before of [undefined, "2020-01-01"]) {
+      expect(summarize(r, before).answer).toMatch(/some files were not seen\. 2 files could not be downloaded and were skipped\./);
+    }
+  });
+
+  it("say so when nothing is in the window", async () => {
+    const { desk } = deskWith("allow");
+    expect(summarize(await scanned(desk), "2020-01-01").answer).toMatch(/No findings with a deadline up to 2020-01-01\..*only the rules/);
+  });
+
+  it("split the timetable by year and never list a past day as ahead", () => {
+    const text = deadlinesAnswer(timetable("2026-12-24"), "2026-12-24");
+    expect(text).toMatch(/^As of 2026-12-24\. Still ahead in 2026:\n- Google Perspective API[^\n]*2026-12-31, 7 days left\nStill ahead in 2027:/);
+    expect(text).toMatch(/Already passed: .*Claude Sonnet 4\.5 retires \(2026-11-30\)/);
+    expect(text.split("Already passed")[0]).not.toContain("2026-11-30");
+    expect(deadlinesAnswer(timetable("2027-06-01"), "2027-06-01")).toContain("nothing on this site's timetable");
   });
 });
 

@@ -231,6 +231,8 @@ const inWindow = (f: DeskFinding, before?: string) => !before || !f.deadline?.da
 
 export interface ScanSummary {
   ok: true;
+  /** The answer in plain text, built from the findings. The in-browser router passes it on as it is. */
+  answer: string;
   scanId: string;
   repo: string;
   commit: string;
@@ -252,11 +254,11 @@ export interface ScanSummary {
 export function summarize(record: ScanRecord, before?: string): ScanSummary {
   const inside = record.findings.filter((f) => inWindow(f, before));
   const notes = record.report.checkers.flatMap((c) => c.notes.map((n) => `${c.name}: ${n}`));
-  if (record.listTruncated) notes.push("GitHub cut the file list short, so some files were not seen.");
-  if (record.unreadable.length) notes.push(`${record.unreadable.length} files could not be downloaded and were skipped.`);
+  notes.push(...readGaps(record));
   if (inside.some((f) => !f.deadline)) notes.push("Findings with an empty date belong to a checker that covers several deadlines; explain_finding has the details.");
   return {
     ok: true,
+    answer: scanAnswer(record, before),
     scanId: record.id,
     repo: record.label,
     commit: record.sha,
@@ -271,6 +273,53 @@ export function summarize(record: ScanRecord, before?: string): ScanSummary {
     notUsed: record.report.notUsed.map((c) => c.name),
     notes: notes.slice(0, 8),
   };
+}
+
+const when = (date: string, daysLeft?: number, approx = false) =>
+  !date || daysLeft === undefined ? date || "no date yet" : `${approx ? "about " : ""}${date}, ${daysLeft < 0 ? `${-daysLeft} days ago` : daysLeft === 0 ? "today" : `${daysLeft} days left`}`;
+const some = (items: string[], max: number) => (items.length > max ? `${items.slice(0, max).join(", ")} and ${items.length - max} more` : items.join(", "));
+
+/** What the scan could not read. A clean result means less when this is not empty. */
+function readGaps(record: ScanRecord): string[] {
+  return [
+    ...(record.listTruncated ? ["GitHub cut the file list short, so some files were not seen."] : []),
+    ...(record.unreadable.length ? [`${record.unreadable.length} files could not be downloaded and were skipped.`] : []),
+  ];
+}
+
+/** What the scan found, soonest deadline first, and the first fix: every fact is the checkers' own. */
+function scanAnswer(record: ScanRecord, before?: string): string {
+  const { steps } = plan(record, before);
+  const limit = before ? ` with a deadline up to ${before}` : "";
+  const gaps = readGaps(record).map((g) => ` ${g}`).join("");
+  const head = `Scan ${record.id}: ${record.label} at commit ${record.sha.slice(0, 7)} (${record.filesRead} of ${record.filesInRepo} files read).`;
+  if (!steps.length) {
+    const clean = record.report.checkers.filter((c) => !c.findings.length).map((c) => c.name);
+    return `${head} No findings${limit}.${clean.length ? ` Ran clean: ${clean.join(", ")}.` : ""} That covers only the rules this site knows.${gaps}`;
+  }
+  const total = steps.reduce((n, s) => n + s.findingIds.length, 0);
+  const lines = steps.map((s) => {
+    const all = record.findings.filter((f) => s.findingIds.includes(f.id)).map((f) => `${f.file}:${f.line}`);
+    return `- ${s.deadline} (${when(s.date, s.daysLeft, record.findings.find((f) => f.id === s.findingIds[0])?.deadline?.approx)}): ${some([...new Set(all)], 5)}`;
+  });
+  const first = record.findings.find((f) => f.id === steps[0]!.findingIds[0])!;
+  return `${head} ${total} finding${total === 1 ? "" : "s"}${limit}:\n${lines.join("\n")}\nFix first: ${first.title} (${first.file}:${first.line}). ${first.fix}${gaps}`.trim();
+}
+
+/** The timetable in plain text, split by year, so "this year" needs no date arithmetic from the model. */
+export function deadlinesAnswer(rows: readonly DeadlineRow[], today: string): string {
+  const line = (r: DeadlineRow) => `- ${r.name}: ${when(r.date, r.daysLeft, r.approx)}`;
+  const ahead = rows.filter((r) => r.date && r.date >= today);
+  const years = [...new Set([today.slice(0, 4), ...ahead.map((r) => r.date.slice(0, 4))])];
+  const parts = years.map((y) => {
+    const inYear = ahead.filter((r) => r.date.startsWith(y));
+    return `Still ahead in ${y}:\n${inYear.length ? inYear.map(line).join("\n") : "- nothing on this site's timetable"}`;
+  });
+  const undated = rows.filter((r) => !r.date).map((r) => r.name);
+  const past = rows.filter((r) => r.date && r.date < today).map((r) => `${r.name} (${r.date})`);
+  if (undated.length) parts.push(`No date yet: ${undated.join(", ")}.`);
+  if (past.length) parts.push(`Already passed: ${past.join(", ")}.`);
+  return `As of ${today}. ${parts.join("\n")}`;
 }
 
 export interface FindingDetail extends FindingLine {

@@ -1,4 +1,5 @@
-import { explain, plan, summarize, type Desk } from "./desk.ts";
+import { deadlinesAnswer, explain, plan, summarize, type Desk } from "./desk.ts";
+import { parseRepoInput } from "../scan/lib/repo-input.ts";
 
 /**
  * The site actions the runtime offers the agents as website_<name> tools.
@@ -71,7 +72,26 @@ const deadlineRow = obj(
 );
 
 const SCAN_ID = str("A scan id from website_scan_repo, such as S1.");
-const BEFORE = date("Only deadlines on or before this day (YYYY-MM-DD). Leave it out for all of them.");
+const BEFORE = date("Only deadlines on or before this day (YYYY-MM-DD), when the visitor names one. Leave it out for all of them. A day that has passed is ignored.");
+
+/**
+ * The agent's date limit, unless that day has passed. A small model that does not know today's date can make one
+ * up (measured: 2024-06-15 for a question without a date), and a past limit would hide every deadline still ahead
+ * and report a clean repository.
+ */
+const limitOf = (before: unknown, desk: Desk): string | undefined => (typeof before === "string" && before >= desk.day() ? before : undefined);
+
+/** Said in the reply when `limitOf` drops a limit, so nobody takes the full list for the shorter one they asked for. */
+const droppedLimit = (before: unknown, desk: Desk): string =>
+  typeof before === "string" && !limitOf(before, desk) ? `\n(The date limit ${before} has already passed, so this covers every date.)` : "";
+
+const isRepoInput = (input: string): boolean => {
+  try {
+    return !!parseRepoInput(input);
+  } catch {
+    return false;
+  }
+};
 
 const noScan = (scanId: string, desk: Desk) => ({
   ok: false as const,
@@ -91,6 +111,7 @@ export function deskActions(desk: Desk, source: "agent" | "webmcp" = "agent"): A
       timeoutMs: 120000,
       inputSchema: obj({ repo: { ...str("owner/repo, owner/repo@branch or a github.com URL."), minLength: 3, maxLength: 300 }, before: BEFORE }, ["repo"]),
       outputSchema: result({
+        answer: str(),
         scanId: str(),
         repo: str(),
         commit: str(),
@@ -106,10 +127,17 @@ export function deskActions(desk: Desk, source: "agent" | "webmcp" = "agent"): A
         notes: list(str()),
       }),
       async execute(args, meta) {
-        const before = args.before as string | undefined;
+        const before = limitOf(args.before, desk);
         const scanned = await desk.scan(String(args.repo), meta?.signal, { source, ...(before ? { before } : {}) });
-        if ("ok" in scanned) return scanned;
-        return summarize(scanned, before);
+        if ("ok" in scanned) {
+          // "When does Deno Deploy shut down?" makes a small model scan a repository called "Deno Deploy". The
+          // visitor asked about a date, so the refusal brings the timetable along.
+          return source === "agent" && !isRepoInput(String(args.repo)) ? { ...scanned, reason: `${scanned.reason} If you asked about a date, this is the timetable.\n${deadlinesAnswer(desk.deadlines(), desk.day())}` } : scanned;
+        }
+        const summary = summarize(scanned, before);
+        // Only the agents' scans are rendered under the chat (setupAgentScanPanel).
+        const more = source === "agent" ? "\nThe full table with links and the fix plan are under the chat." : "";
+        return { ...summary, answer: `${summary.answer}${more}${droppedLimit(args.before, desk)}` };
       },
     },
     {
@@ -118,10 +146,11 @@ export function deskActions(desk: Desk, source: "agent" | "webmcp" = "agent"): A
         "Read the timetable of vendor shutdowns and breaking releases the checkers know about: name, what breaks, date, days left, official source. Changes nothing.",
       effect: "read",
       inputSchema: obj({ before: BEFORE, upcomingOnly: { ...bool, description: "Hide days that have already passed." } }, []),
-      outputSchema: result({ today: str(), deadlines: list(deadlineRow) }),
+      outputSchema: result({ answer: str(), today: str(), deadlines: list(deadlineRow) }),
       execute(args) {
-        const filter = { before: args.before as string | undefined, upcomingOnly: args.upcomingOnly === true };
-        return { ok: true, today: desk.day(), deadlines: desk.deadlines(filter) };
+        const filter = { before: limitOf(args.before, desk), upcomingOnly: args.upcomingOnly === true };
+        const deadlines = desk.deadlines(filter);
+        return { ok: true, answer: `${deadlinesAnswer(desk.deadlines({ before: filter.before }), desk.day())}${droppedLimit(args.before, desk)}`, today: desk.day(), deadlines };
       },
     },
     {
@@ -189,7 +218,7 @@ export function deskActions(desk: Desk, source: "agent" | "webmcp" = "agent"): A
       execute(args) {
         const record = desk.get(String(args.scanId));
         if (!record) return noScan(String(args.scanId), desk);
-        return plan(record, args.before as string | undefined);
+        return plan(record, limitOf(args.before, desk));
       },
     },
   ];

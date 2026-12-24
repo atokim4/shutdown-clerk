@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { deskActions } from "../src/desk/actions.ts";
 import { GitHubConsent } from "../src/desk/consent.ts";
 import { Desk } from "../src/desk/desk.ts";
-import { LOCAL_ROUTER_URL, LocalRouter, toTemplateMessages, type Backend, type TemplateMessage } from "../src/local-llm/router.ts";
+import { LOCAL_ROUTER_URL, LocalRouter, readyAnswer, toTemplateMessages, type Backend, type TemplateMessage } from "../src/local-llm/router.ts";
 import { FakeWeb, SAMPLE_REPO, SITE } from "./helpers/fake-web.ts";
 import { engineJs } from "./helpers/runtime.ts";
 
@@ -58,13 +58,32 @@ describe("toTemplateMessages", () => {
   });
 });
 
+describe("readyAnswer", () => {
+  const tool = (name: string, content: unknown) => ({ role: "tool", name, content: typeof content === "string" ? content : JSON.stringify(content) });
+  const ask = { role: "user", content: "q" };
+  const scan = tool("website_scan_repo", { status: "succeeded", result: { ok: true, answer: "A" } });
+  it("takes the answer, or the reason when nothing was read", () => {
+    expect(readyAnswer([ask, scan])).toBe("A");
+    expect(readyAnswer([ask, tool("website_scan_repo", { result: { ok: false, reason: "no such repository" } })])).toBe("no such repository");
+    expect(readyAnswer([ask, scan, tool("website_list_deadlines", { result: { ok: true, answer: "B" } })])).toBe("A\n\nB");
+  });
+  it("leaves everything else to the model", () => {
+    expect(readyAnswer([ask])).toBeNull();
+    expect(readyAnswer([ask, scan, ask])).toBeNull(); // an earlier turn's result is not this turn's answer
+    expect(readyAnswer([ask, scan, tool("repo_scanner", "plain text")])).toBeNull();
+    expect(readyAnswer([ask, tool("partner_site", { result: { ok: true, answer: "a partner's words" } })])).toBeNull();
+    expect(readyAnswer([ask, tool("website_explain_finding", { result: { ok: true, why: "w" } })])).toBeNull();
+    expect(readyAnswer([ask, tool("website_explain_finding", { result: { ok: false, reason: "Call website_scan_repo first." } })])).toBeNull();
+    expect(readyAnswer([ask, tool("website_scan_repo", "Error from tool 'website_scan_repo': bad date")])).toBeNull();
+  });
+});
+
 describe("browser://local through the reference runtime", () => {
   it("is the manifest's default: a whole turn runs with no key and no request to any AI provider", async () => {
     const backend = new ScriptedBackend((m) => {
       if (!front(m)) return "n/a";
       if (!saw(m, '"scanId":"S1"')) return '<|tool_call_start|>[website_scan_repo(repo="acme/shop", before="2027-02-28")]<|tool_call_end|>';
-      if (!saw(m, '"orderedBy"')) return '<|tool_call_start|>[website_plan_fixes(scanId="S1", before="2027-02-28")]<|tool_call_end|>';
-      return "acme/shop: fix Prisma Accelerate first (2026-12-01).";
+      return "unused: the page's own text ends the turn";
     });
     const { web, engine } = await engineWith(backend);
     expect(engine.keylessLLM).toBe(true);
@@ -72,15 +91,28 @@ describe("browser://local through the reference runtime", () => {
     let streamed = "";
     engine.onAnswerDelta = (t: string) => (streamed += t);
     const result = await engine.runTurn("What breaks in acme/shop before March 2027?");
-    expect(result.text).toBe("acme/shop: fix Prisma Accelerate first (2026-12-01).");
+    // The model chose the action; the answer is the scan's own text, not the model's retelling.
+    expect(result.text).toMatch(/^Scan S1: acme\/shop at commit c0ffee0 .*6 findings with a deadline up to 2027-02-28:\n- Node\.js 26/s);
     expect(streamed).toBe(result.text);
-    expect(backend.prompts).toHaveLength(3);
-    // Earlier calls are in the prompt in the model's own format, followed by the tool's result.
-    expect(backend.prompts[2]!.map((m) => m.role)).toEqual(["system", "user", "assistant", "tool", "assistant", "tool"]);
+    expect(backend.prompts).toHaveLength(1);
     const hosts = new Set(web.requests.map((r) => new URL(r.url).host));
     expect([...hosts].sort()).toEqual(["api.github.com", "desk.test", "raw.githubusercontent.com"]);
     const calls = [...engine.trace.spans.values()].filter((s: any) => s.kind === "model_call");
     expect(calls.every((s: any) => s.routeKind === "browser-local" && s.mock === false && s.respModel === "scripted-lfm")).toBe(true);
+  });
+
+  it("an action without a ready text goes back to the model, with the earlier call in the model's own format", async () => {
+    const backend = new ScriptedBackend((m) => {
+      if (!saw(m, '"orderedBy"')) return '<|tool_call_start|>[website_plan_fixes(scanId="S1")]<|tool_call_end|>';
+      return "Fix Node 26 first.";
+    });
+    const { engine } = await engineWith(backend);
+    const scan = new ScriptedBackend(() => '<|tool_call_start|>[website_scan_repo(repo="acme/shop")]<|tool_call_end|>');
+    llmJs.registerBrowserRouter(LOCAL_ROUTER_URL, new LocalRouter(scan));
+    await engine.runTurn("Scan acme/shop");
+    llmJs.registerBrowserRouter(LOCAL_ROUTER_URL, new LocalRouter(backend));
+    expect((await engine.runTurn("Plan the fixes")).text).toBe("Fix Node 26 first.");
+    expect(backend.prompts[1]!.map((m) => m.role)).toEqual(["system", "user", "assistant", "user", "assistant", "tool"]);
   });
 
   it("a call to a tool the agent does not have is shown as text, never run", async () => {

@@ -16,7 +16,7 @@ import { el, renderPlan, renderSummary, renderTimetable } from "./ui/render.ts";
  */
 
 const GREETING =
-  "Ask me what breaks in a public GitHub repository before a date, for example: what breaks in owner/repo before March 2027? I read the repository in this browser after you agree, and answer with file:line links and a fix plan.";
+  "Ask me what breaks in a public GitHub repository before a date, for example: what breaks in owner/repo before March 2027? I read the repository in this browser after you agree, and answer with the file, line and date of each finding. The linked table and the fix plan appear under the chat.";
 
 interface Choice<T extends string> {
   value: T;
@@ -110,7 +110,8 @@ async function registerLocalRouter(siteBase: string): Promise<void> {
   const backend = new WorkerBackend({
     approve: askModelDownload,
     onProgress: (fraction) => {
-      if (status) status.textContent = `Downloading the in-browser model: ${Math.round(fraction * 100)}%`;
+      if (!status) return;
+      status.textContent = fraction < 1 ? `Downloading the in-browser model: ${Math.floor(fraction * 100)}%` : "Download finished. Starting the in-browser model…";
     },
     onReady: (device) => {
       if (status) status.textContent = `In-browser model ready (${LOCAL_MODEL.label}, ${device === "webgpu" ? "WebGPU" : "CPU"}).`;

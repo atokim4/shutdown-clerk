@@ -104,6 +104,27 @@ export function toTemplateMessages(messages: ChatMessage[]): TemplateMessage[] {
   });
 }
 
+/**
+ * The site's own text for the actions that just ran, when every one of them brought one: `answer`, or `reason`
+ * when a scan read nothing. A 1.2B model picks the right action but garbles file lines and dates when it retells the
+ * result (measured 2026-12-24), so this router passes the site's text on instead of asking the model to retell it.
+ * Anything else (a partner's or another agent's reply, an action without a text) still goes to the model.
+ */
+export function readyAnswer(messages: ChatMessage[]): string | null {
+  const results = messages.slice(messages.findLastIndex((m) => m.role !== "tool") + 1);
+  const texts = results.map((m) => {
+    try {
+      const { result } = JSON.parse(m.content ?? "") as { result?: { ok?: boolean; answer?: string; reason?: string } };
+      // A refused scan's reason is written for the visitor; the other actions' reasons tell the agent what to do.
+      if (result?.ok === false) return m.name === "website_scan_repo" ? result.reason : undefined;
+      return m.name?.startsWith("website_") ? result?.answer : undefined;
+    } catch {
+      return undefined; // plain text: not one of this site's actions
+    }
+  });
+  return texts.length && texts.every((t) => typeof t === "string" && t) ? texts.join("\n\n") : null;
+}
+
 export class LocalRouter {
   private calls = 0;
 
@@ -114,6 +135,11 @@ export class LocalRouter {
 
   /** The interface the runtime's LlmClient calls for a registered browser router. */
   async chat({ messages, tools, onContentDelta, signal }: { model?: string; messages: ChatMessage[]; tools?: ToolSchema[]; onContentDelta?: (text: string) => void; signal?: AbortSignal }): Promise<RouterResult> {
+    const ready = readyAnswer(messages);
+    if (ready) {
+      onContentDelta?.(ready);
+      return { content: ready, toolCalls: [], finishReason: "stop", usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 }, model: this.backend.modelId };
+    }
     let streamedText = "";
     const result = await this.backend.generate(toTemplateMessages(messages), (tools ?? []).map((t) => t.function), {
       maxNewTokens: this.options.maxNewTokens ?? 768,

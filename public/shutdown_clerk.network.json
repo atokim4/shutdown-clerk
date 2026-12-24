@@ -5,8 +5,8 @@
       "What breaks in vercel/nextjs-subscription-payments before March 2027?",
       "Which shutdowns and breaking releases are still ahead this year?",
       "Scan kpi-ua/schedule.kpi.ua and tell me what to fix first.",
-      "What is the Open Agentic Web Challenge and how do I take part?",
-      "Can you open a pull request with the fixes for me?"
+      "When does Deno Deploy shut down?",
+      "What breaks in spliit-app/spliit?"
     ]
   },
   "llm_config": {

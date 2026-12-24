@@ -4,8 +4,8 @@ Vendors retire things on fixed dates: OpenAI and Claude model IDs, Gemini 2.5, P
 images, corepack in Node 26, Supabase CLI v3, Deno Deploy, n8n 3.0, ESLint 9. Shutdown Clerk is an open
 agentic website for the [Open Agentic Web](https://github.com/cognizant-ai-labs/agentic-web) MVP profile 0.2
 where you ask "what breaks in owner/repo before March?". Four agents in your browser read the public
-repository, answer with file:line links at the exact commit, name the official notice for each deadline, and
-order the fixes by date.
+repository and answer with the file, line and date of each finding. The page adds a table with links to the exact
+commit and a fix plan ordered by date, and the timetable links the official notice for each deadline.
 
 It also ships `agentweb-check`, a validator that tests any published agentic website against the spec, as a
 CLI and on the page, with a census of 13 public sites.
@@ -17,9 +17,11 @@ a browser has not been measured (see [the benchmark](#benchmark)).
 ## What it does
 
 - **Scan form (no AI):** paste `owner/repo`, agree to the GitHub card, get the findings table and the fix plan.
-- **Chat with the clerk:** the agents answer in plain language, and the page puts the exact scan they read
-  under the chat, rendered from the checkers' result rather than by the model. A 1.2B model gets details wrong
-  sometimes (see the benchmark), so the table is the reference.
+- **Chat with the clerk:** ask in plain language. With the default 1.2B model, the model picks the action and its
+  arguments, and the text of a scan or timetable answer is then written by the site's code from the result
+  (`readyAnswer` in `src/local-llm/router.ts`), because the model garbled places and dates when it retold them.
+  Explanations, fix plans and partner answers are in the model's own words and can get a detail wrong. The exact
+  scan is always rendered under the chat. With your own key, a hosted model writes the whole answer.
 - **Agent network** (`public/shutdown_clerk.hocon`, published as `shutdown_clerk.network.json`):
   `shutdown_clerk` (front) delegates to `repo_scanner`, `fix_planner` and `deadline_explainer`, and can ask the
   challenge's own site (`worldwideagenticweb.org`) behind the runtime's consent card.
@@ -171,6 +173,11 @@ Notes from reading every answer (2026-11-14):
   2-core, 4 GB server, most likely out of memory with the longer scan in the prompt. Not retried here.
 - The runs were made on 2026-11-14 before the project was renamed from "Deadline Desk"; the prompts differ
   only in that name.
+
+Changed on 2026-12-24, after asking the five sample questions through the same code in Node: the router passes the
+scan's own text on instead of asking the model to retell it, and the prompt goes in 512 tokens at a time, because
+this model file computes scores for every prompt token (over 1 GB for a 4,000-token prompt in one pass). The table
+above predates both changes. The model has not been run end to end inside a browser by the author yet.
 
 ## Census
 

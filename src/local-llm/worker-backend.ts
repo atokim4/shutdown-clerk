@@ -58,7 +58,8 @@ export class WorkerBackend implements Backend {
         this.files.set(msg.file, { loaded: msg.loaded ?? 0, total: msg.total ?? 0 });
         const all = [...this.files.values()];
         const total = all.reduce((n, f) => n + f.total, 0);
-        if (total) this.options.onProgress?.(all.reduce((n, f) => n + f.loaded, 0) / total);
+        // The small tokenizer files come first: until the weights show up, their sum is not the download.
+        if (total > 100e6) this.options.onProgress?.(all.reduce((n, f) => n + f.loaded, 0) / total);
         return;
       }
       if (msg.id === undefined) return;
